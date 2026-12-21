@@ -88,7 +88,9 @@ def _session(path) -> ort.InferenceSession:
     ort.preload_dlls()                    # finds the CUDA/cuDNN DLLs installed via pip
     opts = ort.SessionOptions()
     opts.log_severity_level = 3
-    providers = [("CUDAExecutionProvider", {"cudnn_conv_algo_search": "HEURISTIC"}), "CPUExecutionProvider"]
+    if not C.ORT_SPINNING:                # idle worker threads sleep instead of busy-waiting: matters on few-core CPUs
+        opts.add_session_config_entry("session.intra_op.allow_spinning", "0")
+    providers =[("CUDAExecutionProvider", {"cudnn_conv_algo_search": "HEURISTIC"}), "CPUExecutionProvider"]
     return ort.InferenceSession(str(path), sess_options=opts, providers=providers)
 
 

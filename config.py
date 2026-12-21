@@ -32,7 +32,8 @@ MIN_FACE_STORE_PX = 24                   # faces smaller than this (in decoded p
 FLIP_TTA = True                          # embed image + mirrored image, average (slightly more accurate)
 DECODE_THREADS = 10                      # parallel JPEG/HEIC decoding
 PREFETCH = 48                            # decoded images kept ready for the GPU
-COMMIT_EVERY = 200                       # images per DB commit (= max work lost on a hard kill)
+ORT_SPINNING = True                      # False = idle ONNX threads sleep (better on weak CPUs where decoding shares the cores)
+COMMIT_EVERY = 200                      # images per DB commit (= max work lost on a hard kill)
 MAX_CONSECUTIVE_ERRORS = 20             # after this many errors in a row: abort only if a source is unreachable or GPU/IO fails (damaged files alone do not abort)
 
 # ---------------------------------------------------------------- cluster.py

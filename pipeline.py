@@ -98,6 +98,7 @@ def configure(s: Settings) -> Path:
     C.DECODE_THREADS = max(2, min(10, (os.cpu_count() or 4) // 2))
     C.PREFETCH = max(8, 4 * C.DECODE_THREADS)
     C.COMMIT_EVERY = 50
+    C.ORT_SPINNING = False
     return work
 
 
