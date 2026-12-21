@@ -19,8 +19,10 @@ face or result is ever uploaded. Your originals are only read, never changed or 
    (1.000 = certain), the best come first. Stop looking where it gets bad. `matches.csv` lists every photo with its
    score and where the original is.
 
-Speed: about 6 photos per second on a fast desktop PC (1,000 photos in under 3 minutes); older laptops can be
-2-3x slower. The scan speed option trades speed for finding very small faces.
+No graphics card is needed (the app runs on the processor only). Speed depends on the PC: about 6 photos per second
+on a fast desktop (1,000 photos in under 3 minutes), several times slower on an old laptop - leave it plugged in and
+let it run, pause whenever you like. On a weak PC pick the scan speed **Fast** (preselected for PCs with 4 or fewer
+cores): about twice as fast, and it only misses very small faces. The app runs at low priority so the PC stays usable.
 
 Not covered: videos (only still images: JPG, PNG, HEIC, WebP, TIFF, BMP and camera RAW files). No tool is perfect -
 look at the top of the list first; the lower the number, the more wrong photos you will see.
