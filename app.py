@@ -3,6 +3,7 @@ looking for, get all their photos. Everything runs on this PC; photos are only r
 the results folder. Headless self-test (used to check the exe): set FACEFINDER_SELFTEST=<settings.json>."""
 import base64
 import ctypes
+import faulthandler
 import io
 import json
 import multiprocessing
@@ -394,6 +395,11 @@ def selftest(settings_json: str) -> int:
 
 def main() -> None:
     multiprocessing.freeze_support()
+    try:                                                    # a hard crash (native library) leaves its Python stack in crash.txt
+        pipeline.app_home().mkdir(parents=True, exist_ok=True)
+        faulthandler.enable(open(pipeline.app_home() / "crash.txt", "w"))
+    except OSError:
+        pass
     if os.environ.get("FACEFINDER_SELFTEST"):
         sys.exit(selftest(os.environ["FACEFINDER_SELFTEST"]))
     try:
