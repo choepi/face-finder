@@ -12,6 +12,10 @@ if (Get-Command uv -ErrorAction SilentlyContinue) {
     .venv-build\Scripts\python.exe -m pip install -r requirements-exe.txt
 }
 
+# PyInstaller bundles the Visual C++ runtime DLLs it finds first on PATH. An old copy (e.g. from Anaconda) makes
+# onnxruntime crash with an access violation inside the exe, so make sure the Windows ones are found first.
+$env:PATH = "$env:SystemRoot\System32;$env:SystemRoot;$env:PATH"
+
 # config_local.py holds personal paths of the developer and must never end up in the exe
 .venv-build\Scripts\python.exe -m PyInstaller --noconfirm --clean --onefile --windowed `
     --name FaceFinder --specpath build --exclude-module config_local app.py
