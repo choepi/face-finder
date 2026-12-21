@@ -393,8 +393,23 @@ def selftest(settings_json: str) -> int:
     return code
 
 
+def valid_std_handles() -> None:
+    """The windowed exe has no console: sys.stdout/stderr are None and the C-level handles are invalid, which makes
+    onnxruntime crash while loading. Point stdin/stdout/stderr at NUL (prints still reach the log via pipeline)."""
+    if sys.stdout is not None and sys.stderr is not None:
+        return
+    nul_out, nul_in = open(os.devnull, "w"), open(os.devnull, "r")
+    for fd, f in ((0, nul_in), (1, nul_out), (2, nul_out)):
+        try:
+            os.dup2(f.fileno(), fd)
+        except OSError:
+            pass
+    sys.stdin, sys.stdout, sys.stderr = sys.stdin or nul_in, sys.stdout or nul_out, sys.stderr or nul_out
+
+
 def main() -> None:
     multiprocessing.freeze_support()
+    valid_std_handles()
     try:                                                    # a hard crash (native library) leaves its Python stack in crash.txt
         pipeline.app_home().mkdir(parents=True, exist_ok=True)
         faulthandler.enable(open(pipeline.app_home() / "crash.txt", "w"))
