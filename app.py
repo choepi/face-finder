@@ -179,9 +179,10 @@ class App(tk.Tk):
         opt = ttk.LabelFrame(pad, text="Options", padding=8)
         opt.pack(fill="x", pady=(0, 8))
         ttk.Label(opt, text="Scan speed:").grid(row=0, column=0, sticky="w")
-        self.q_var = tk.StringVar(value=s.quality if s.quality in QUALITY else "Balanced (recommended)")
+        self.q_var = tk.StringVar(value=s.quality if s.quality in QUALITY else pipeline.default_quality())
         ttk.Combobox(opt, textvariable=self.q_var, values=list(QUALITY), state="readonly", width=30).grid(row=0, column=1, sticky="w", padx=8)
-        ttk.Label(opt, text="Fast = quicker, but may miss very small faces.", foreground="#555").grid(row=0, column=2, sticky="w")
+        ttk.Label(opt, foreground="#555", text="Fast = quicker, but may miss very small faces."
+                  + (" (Preselected: this PC has few cores.)" if pipeline.weak_cpu() else "")).grid(row=0, column=2, sticky="w")
         ttk.Label(opt, text="Copy photos that are:").grid(row=1, column=0, sticky="w", pady=(6, 0))
         self.s_var = tk.StringVar(value=s.strictness if s.strictness in STRICTNESS else "Sure and likely (recommended)")
         ttk.Combobox(opt, textvariable=self.s_var, values=list(STRICTNESS), state="readonly", width=30).grid(row=1, column=1, sticky="w", padx=8, pady=(6, 0))
@@ -397,6 +398,7 @@ def main() -> None:
         sys.exit(selftest(os.environ["FACEFINDER_SELFTEST"]))
     try:
         ctypes.windll.shcore.SetProcessDpiAwareness(1)      # sharp text on high-DPI screens
+        ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x4000)   # below normal: the PC stays usable while scanning
     except (AttributeError, OSError):
         pass
     App().mainloop()

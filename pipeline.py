@@ -27,6 +27,14 @@ PREVIEW_COLS, PREVIEW_ROWS, PREVIEW_TILE, PREVIEW_HEAD = 4, 2, 100, 30     # hea
 _pause = threading.Event()
 
 
+def weak_cpu() -> bool:
+    return (os.cpu_count() or 4) <= 4
+
+
+def default_quality() -> str:
+    return "Fast" if weak_cpu() else "Balanced (recommended)"
+
+
 class UserError(Exception):
     """A problem the user can understand and fix; the message is shown as is."""
 
@@ -35,7 +43,7 @@ class UserError(Exception):
 class Settings:
     photo_dirs: list[str] = field(default_factory=list)
     out_dir: str = ""
-    quality: str = "Balanced (recommended)"
+    quality: str = field(default_factory=default_quality)
     strictness: str = "Sure and likely (recommended)"
 
 
@@ -86,6 +94,10 @@ def configure(s: Settings) -> Path:
     C.DET_LONG_SIDE = QUALITY[s.quality]
     C.EXPORT_MIN_SIM = STRICTNESS[s.strictness]
     C.SHEET_COLS, C.SHEET_ROWS, C.SHEET_TILE, C.SHEETS_MAX = PREVIEW_COLS, PREVIEW_ROWS, PREVIEW_TILE, PEOPLE_SHOWN
+    # old laptops: few decoder threads (the model needs the cores), few decoded photos in memory, save often
+    C.DECODE_THREADS = max(2, min(10, (os.cpu_count() or 4) // 2))
+    C.PREFETCH = max(8, 4 * C.DECODE_THREADS)
+    C.COMMIT_EVERY = 50
     return work
 
 
