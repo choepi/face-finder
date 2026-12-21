@@ -3,6 +3,7 @@ Stage A  prepare():       models -> scan photos -> group faces into people (prev
 Stage B  export_people(): copy the photos of the people the user picked, best match first.
 Also used by the headless self-test (see app.py). Everything runs locally; only the one-time model
 download touches the network."""
+import ctypes
 import hashlib
 import os
 import re
@@ -29,6 +30,22 @@ _pause = threading.Event()
 
 def weak_cpu() -> bool:
     return (os.cpu_count() or 4) <= 4
+
+
+def total_ram_gb() -> float:
+    class MemStatus(ctypes.Structure):
+        _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong), ("total_phys", ctypes.c_ulonglong),
+                    ("avail_phys", ctypes.c_ulonglong), ("total_page", ctypes.c_ulonglong),
+                    ("avail_page", ctypes.c_ulonglong), ("total_virt", ctypes.c_ulonglong),
+                    ("avail_virt", ctypes.c_ulonglong), ("avail_ext", ctypes.c_ulonglong)]
+    st = MemStatus()
+    st.length = ctypes.sizeof(MemStatus)
+    try:
+        if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(st)):
+            return st.total_phys / 2 ** 30
+    except (AttributeError, OSError):
+        pass
+    return 16.0
 
 
 def default_quality() -> str:
@@ -99,6 +116,7 @@ def configure(s: Settings) -> Path:
     C.PREFETCH = max(8, 4 * C.DECODE_THREADS)
     C.COMMIT_EVERY = 50
     C.ORT_SPINNING = False
+    C.ORT_LOW_MEMORY = total_ram_gb() <= 8.5          # ~250 MB less RAM for ~15% speed
     return work
 
 

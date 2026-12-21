@@ -90,6 +90,9 @@ def _session(path) -> ort.InferenceSession:
     opts.log_severity_level = 3
     if not C.ORT_SPINNING:                # idle worker threads sleep instead of busy-waiting: matters on few-core CPUs
         opts.add_session_config_entry("session.intra_op.allow_spinning", "0")
+    if C.ORT_LOW_MEMORY:                  # photos have many different sizes: cached allocation plans/arenas per size bloat RAM
+        opts.enable_mem_pattern = False
+        opts.enable_cpu_mem_arena = False
     providers =[("CUDAExecutionProvider", {"cudnn_conv_algo_search": "HEURISTIC"}), "CPUExecutionProvider"]
     return ort.InferenceSession(str(path), sess_options=opts, providers=providers)
 
