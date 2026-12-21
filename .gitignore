@@ -1,0 +1,11 @@
+.venv/
+.venv-build/
+data/
+models/
+reference/
+output/
+build/
+dist/
+STOP
+__pycache__/
+config_local.py

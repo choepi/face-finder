@@ -1,0 +1,8 @@
+onnxruntime
+numpy
+opencv-python-headless
+pillow
+pillow-heif
+rawpy
+scipy
+pyinstaller

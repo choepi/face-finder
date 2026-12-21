@@ -1,0 +1,7 @@
+onnxruntime-gpu[cuda,cudnn]
+numpy
+opencv-python-headless
+pillow
+pillow-heif
+rawpy
+scipy
